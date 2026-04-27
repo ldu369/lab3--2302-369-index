@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>登录界面</title>
+    <link rel="stylesheet" href="./css/index.css">
+</head>
+<body>
+    <button class="open-login-btn">点击打开登录界面</button>
+
+    <div id="mask" class="mask"></div>
+    <div id="loginModal" class="login-modal">
+        <span id="closeBtn" class="close-btn">×</span>
+
+        <div class="modal-header">
+            <ul class="tab-list">
+                <li class="tab-item active" data-tab="password">密码登录</li>
+                <li class="line">|</li>
+                <li class="tab-item" data-tab="code">验证码登录</li>
+            </ul>
+        </div>
+
+        <div class="modal-main">
+            <!-- 密码登录 -->
+            <div id="passwordForm" class="form-box active">
+                <div class="form-item">
+                    <input type="text" id="loginAccount" placeholder="手机号/昵称/邮箱">
+                </div>
+                <div class="form-item">
+                    <input type="password" id="loginPwd" placeholder="密码">
+                </div>
+
+                <div class="agree-box">
+                    <input type="checkbox" id="agreePwd" class="agree-checkbox">
+                    <label for="agreePwd">登录即同意 <a href="#">用户协议</a>、<a href="#">隐私政策</a></label>
+                </div>
+
+                <button id="loginSubmit" class="submit-btn">登录</button>
+                <ul class="form-footer">
+                    <li id="toRegister">立即注册</li>
+                    <li id="forgetPwd">忘记密码</li>
+                </ul>
+            </div>
+
+            <!-- 验证码登录 -->
+            <div id="codeForm" class="form-box">
+                <div class="form-item">
+                    <input type="text" id="phone" placeholder="请输入手机号">
+                </div>
+                <div class="form-item code-box">
+                    <input type="text" id="code" placeholder="请输入验证码">
+                    <button id="getCode" class="code-btn">获取验证码</button>
+                </div>
+
+                <div class="agree-box">
+                    <input type="checkbox" id="agreeCode" class="agree-checkbox">
+                    <label for="agreeCode">登录即同意 <a href="#">用户协议</a>、<a href="#">隐私政策</a></label>
+                </div>
+
+                <button id="codeLoginSubmit" class="submit-btn">登录</button>
+                <ul class="form-footer">
+                    <li id="toRegister2">立即注册</li>
+                    <li id="forgetPwd2">忘记密码</li>
+                </ul>
+            </div>
+
+            <!-- 注册 -->
+            <div id="registerForm" class="form-box">
+                <div class="form-item">
+                    <input type="text" id="registerAccount" placeholder="请设置用户名/手机号">
+                </div>
+                <div class="form-item">
+                    <input type="password" id="registerPwd" placeholder="请设置6-16位密码">
+                </div>
+                <div class="form-item">
+                    <input type="password" id="registerPwdConfirm" placeholder="请再次确认密码">
+                </div>
+                <div class="agree-box">
+                    <input type="checkbox" id="agreeReg" class="agree-checkbox">
+                    <label for="agreeReg">注册即同意 <a href="#">用户协议</a>、<a href="#">隐私政策</a></label>
+                </div>
+                <button id="registerSubmit" class="submit-btn">立即注册</button>
+                <ul class="form-footer">
+                    <li id="toLogin">已有账号，去登录</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <p class="third-title">其他登录方式</p>
+            <ul class="third-login">
+                <li><img src="./img/wechat.png" alt="微信登录"></li>
+                <li><img src="./img/qq.png" alt="QQ登录"></li>
+                <li><img src="./img/weibo.png" alt="微博登录"></li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const openLoginBtn = document.querySelector('.open-login-btn');
+        const mask = document.getElementById('mask');
+        const loginModal = document.getElementById('loginModal');
+        const closeBtn = document.getElementById('closeBtn');
+        const tabItems = document.querySelectorAll('.tab-item');
+        const formBoxes = document.querySelectorAll('.form-box');
+
+        // 打开弹窗
+        openLoginBtn.onclick = () => {
+            mask.style.display='block';
+            loginModal.style.display='block';
+        }
+
+        // 关闭弹窗
+        function closeModal(){
+            mask.style.display='none';
+            loginModal.style.display='none';
+        }
+        closeBtn.onclick = mask.onclick = closeModal;
+
+        // tab切换
+        tabItems.forEach((item,i)=>{
+            item.onclick=()=>{
+                tabItems.forEach(t=>t.classList.remove('active'));
+                item.classList.add('active');
+                formBoxes.forEach(f=>f.classList.remove('active'));
+                formBoxes[i].classList.add('active');
+            }
+        })
+
+        // 注册 ↔ 登录
+        document.getElementById('toRegister').onclick =
+        document.getElementById('toRegister2').onclick = ()=>{
+            formBoxes.forEach(f=>f.classList.remove('active'));
+            document.getElementById('registerForm').classList.add('active');
+        }
+
+        document.getElementById('toLogin').onclick=()=>{
+            formBoxes.forEach(f=>f.classList.remove('active'));
+            document.getElementById('passwordForm').classList.add('active');
+        }
+
+        // ====================== 【忘记密码】功能 ======================
+        document.getElementById('forgetPwd').onclick =
+        document.getElementById('forgetPwd2').onclick = ()=>{
+            alert('请联系客服重置密码！');
+        }
+
+        // ====================== 【获取验证码】功能 ======================
+        let code = '';
+        let countdown = 60;
+        const getCodeBtn = document.getElementById('getCode');
+
+        getCodeBtn.onclick = ()=>{
+            let phone = document.getElementById('phone').value;
+            if(!phone || phone.length !== 11){
+                alert('请输入正确的11位手机号！');
+                return;
+            }
+
+            // 生成6位验证码
+            code = Math.floor(Math.random()*900000 + 100000).toString();
+            alert('您的验证码是：' + code);
+
+            // 倒计时
+            getCodeBtn.disabled = true;
+            let timer = setInterval(()=>{
+                getCodeBtn.innerText = countdown + '秒后重发';
+                countdown--;
+                if(countdown < 0){
+                    clearInterval(timer);
+                    getCodeBtn.innerText = '获取验证码';
+                    getCodeBtn.disabled = false;
+                    countdown = 60;
+                }
+            },1000);
+        }
+
+        // ====================== 登录验证 ======================
+        document.getElementById('loginSubmit').onclick=()=>{
+            if(!document.getElementById('agreePwd').checked){
+                alert('请勾选用户协议！');
+                return;
+            }
+            alert('登录成功！');
+            closeModal();
+        }
+
+        document.getElementById('codeLoginSubmit').onclick=()=>{
+            if(!document.getElementById('agreeCode').checked){
+                alert('请勾选用户协议！');
+                return;
+            }
+            let inputCode = document.getElementById('code').value;
+            if(inputCode === code){
+                alert('验证码登录成功！');
+                closeModal();
+            }else{
+                alert('验证码错误！');
+            }
+        }
+
+        document.getElementById('registerSubmit').onclick=()=>{
+            if(!document.getElementById('agreeReg').checked){
+                alert('请勾选用户协议！');
+                return;
+            }
+            alert('注册成功！');
+        }
+    </script>
+</body>
+</html>
